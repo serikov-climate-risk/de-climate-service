@@ -3,7 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 D=data/processed; T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-echo "indicator,layer,max_abs_difference" > results/cdo_check.csv
+OUT=${OUT:-results/cdo_check.csv}
+echo "indicator,layer,max_abs_difference" > "$OUT"
 for k in "${@:-hot_days}"; do
   cdo -s -b F64 selname,"$k" $D/$k.nc "$T/a.nc"
   cdo -s -b F64 timmean -selyear,1961/1990 "$T/a.nc" "$T/ref.nc"
@@ -14,6 +15,6 @@ for k in "${@:-hot_days}"; do
   cdo -s -b F64 mulc,10 "$T/slope.nc" "$T/trend.nc"
   for l in ref new diff trend; do
     m=$(cdo -s outputf,%.3e,1 -fldmax -abs -sub "$T/$l.nc" -selname,$l $D/${k}_layers.nc)
-    echo "$k,$l,$(echo $m)" | tee -a results/cdo_check.csv
+    echo "$k,$l,$(echo $m)" | tee -a "$OUT"
   done
 done

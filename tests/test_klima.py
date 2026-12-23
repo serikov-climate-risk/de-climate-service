@@ -4,11 +4,12 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 import xarray as xr
 from pyproj import Transformer
 
-from klima import grids, stats
+from klima import grids, stats, trends
 from klima.catalogue import INDICATORS
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -76,3 +77,22 @@ def test_api(client, processed):
     assert client.get("/maps/hot_days/trend.png").content[:4] == b"\x89PNG"
     g = client.get("/regions", params={"indicator": "hot_days"}).json()
     assert len(g["features"]) == 16 and sum(f["properties"]["cells"] for f in g["features"]) == 12 * 9 - 3
+
+
+def test_theil_sen_and_mann_kendall_against_hand_results():
+    years = np.arange(2000.0, 2005.0)
+    assert trends.theil_sen(years, np.array([1.0, 2.0, 3.0, 4.0, 50.0])) == pytest.approx(10.0)  # one outlier does not matter
+    z, p = trends.mann_kendall(np.array([1.0, 2.0, 3.0, 4.0, 5.0]))
+    assert z == pytest.approx(9 / np.sqrt(5 * 4 * 15 / 18)) and 0.02 < p < 0.03
+    assert trends.mann_kendall(np.ones(5)[:4])[0] == 0
+    # two equal values: s = 9, variance less by 2 * 1 * 9 / 18
+    assert trends.mann_kendall(np.array([1.0, 1.0, 3.0, 4.0, 5.0]))[0] == pytest.approx(8 / np.sqrt(5 * 4 * 15 / 18 - 1))
+
+
+def test_r_and_python_give_the_same_trends():
+    root = Path(__file__).resolve().parents[1] / "results"
+    for key in ("hot_days", "air_temperature_mean"):
+        own = trends.table(pd.read_csv(root / f"states_{key}.csv", index_col="year")).set_index("state")
+        r = pd.read_csv(root / f"trend_r_{key}.csv").set_index("state")
+        assert list(own.index) == list(r.index) and len(r) == 16
+        np.testing.assert_allclose(own.to_numpy(), r.to_numpy(), atol=1e-6)
