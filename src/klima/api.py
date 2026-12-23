@@ -7,6 +7,7 @@ import json
 import os
 from functools import lru_cache
 from pathlib import Path
+from typing import cast
 
 import matplotlib
 import numpy as np
@@ -162,7 +163,7 @@ def regions(indicator: str, layer: str = "diff") -> dict:
 @lru_cache
 def render(key: str, layer: str) -> tuple[bytes, list[list[float]]]:
     """PNG in Web Mercator and its corner coordinates (longitude, latitude), starting at the top left."""
-    a = layer_data(key)[layer].rio.set_spatial_dims("x", "y").rio.write_crs(EPSG).rio.write_nodata(np.nan)
+    a = cast(xr.DataArray, layer_data(key)[layer].rio.set_spatial_dims("x", "y").rio.write_crs(EPSG)).rio.write_nodata(np.nan)
     m = a.rio.reproject(3857, resolution=1500)
     lo, hi = value_range(key, layer)
     rgba = (palette(key, layer)(np.clip((m.values - lo) / (hi - lo), 0, 1)) * 255).astype("uint8")
