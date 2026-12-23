@@ -1,0 +1,9 @@
+indicator,layer,max_abs_difference
+hot_days,ref,4.450e-07
+hot_days,new,8.901e-07
+hot_days,diff,4.450e-07
+hot_days,trend,1.192e-07
+air_temperature_mean,ref,4.768e-07
+air_temperature_mean,new,4.768e-07
+air_temperature_mean,diff,5.936e-08
+air_temperature_mean,trend,1.611e-08

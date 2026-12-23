@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "de-climate-service"
+version = "0.1.0"
+description = "Climate indicators for Germany from DWD grids: processing chain, REST API and web map"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas", "xarray", "netCDF4", "zarr", "pyproj", "rasterio", "rioxarray", "fastapi", "uvicorn", "pillow", "matplotlib"]
+
+[project.optional-dependencies]
+dev = ["pytest", "httpx", "ruff", "mypy", "pandas-stubs"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 140
+exclude = ["legacy"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]
+
+[tool.mypy]
+ignore_missing_imports = true
+files = ["src/klima"]

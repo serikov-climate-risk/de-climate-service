@@ -1,0 +1,21 @@
+# The same checks as .github/workflows/tests.yml for a GitLab runner.
+stages: [test, build]
+
+python:
+  stage: test
+  image: python:3.12
+  cache: { paths: [.pip] }
+  variables: { PIP_CACHE_DIR: "$CI_PROJECT_DIR/.pip" }
+  script:
+    - pip install -e ".[dev]"
+    - ruff check .
+    - mypy
+    - pytest -q
+
+web:
+  stage: build
+  image: node:22
+  script:
+    - cd web && npm ci
+    - npm run check && npm test && npx vite build
+  artifacts: { paths: [web/dist] }

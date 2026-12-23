@@ -1,0 +1,11 @@
+data/raw/
+data/processed/
+data/*.npz
+data/*.log
+web/node_modules/
+web/dist/
+__pycache__/
+*.egg-info/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/

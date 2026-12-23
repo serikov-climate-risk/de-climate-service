@@ -1,0 +1,18 @@
+{
+ "hot_days": {
+  "ref": 4.223,
+  "new": 8.898,
+  "diff": 4.675,
+  "trend": 1.238,
+  "diff_min": 0.0,
+  "diff_max": 12.367
+ },
+ "air_temperature_mean": {
+  "ref": 8.246,
+  "new": 9.307,
+  "diff": 1.061,
+  "trend": 0.307,
+  "diff_min": 0.103,
+  "diff_max": 1.957
+ }
+}
